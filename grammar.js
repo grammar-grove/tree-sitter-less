@@ -4,14 +4,21 @@ module.exports = grammar({
 
   extras: ($) => [/\s/, $.comment],
 
-  externals: ($) => [$._descendant_operator, $._at_sigil],
+  externals: ($) => [
+    $._descendant_operator,
+    $._at_sigil,
+    $._digit_property,
+    $._digit_dot,
+    $._permissive_value,
+    $._selectors_start,
+  ],
 
   conflicts: ($) => [
+    [$.mixin_value, $._single_value, $._namespace_path],
     [$.at_keyword, $.variable],
     [$._property, $._selector],
     [$._mixin_call, $._selector],
     [$.mixin_def, $._mixin_name],
-    [$.mixin_value, $._namespace_path],
   ],
 
   inline: ($) => [],
@@ -87,10 +94,9 @@ module.exports = grammar({
 
     extend_statement: ($) => seq($.nesting_selector, ":extend(", sep1(",", $._selector), ")", ";"),
 
-    _last_call_statement: ($) => $.call_expression,
-
     // `each(@list, { ... });` and other calls used as statements.
-    call_statement: ($) => seq($.call_expression, ";"),
+    // The `;` may be left out: `each(@list, { ... })`.
+    call_statement: ($) => prec.right(seq($.call_expression, optional(";"))),
 
     import_statement: ($) =>
       seq(
@@ -109,11 +115,23 @@ module.exports = grammar({
         $._query,
         alias(token(/[a-zA-Z_-][a-zA-Z0-9_-]*(\.[a-zA-Z_-][a-zA-Z0-9_-]*)+/), $.keyword_query),
         alias($._query_call, $.call_expression),
+        $.integer_value,
+        $.float_value,
+      ),
+
+    // `@media #ns.queries()[@wide]`.
+    _query_lookup: ($) =>
+      seq(
+        field("target", choice($.mixin_value, $.variable)),
+        repeat1(seq(token.immediate("["), field("index", optional($._index)), "]")),
       ),
 
     // `url-prefix()`: the `(` touches the name, unlike that of `@container name (width > 1px)`.
     _query_call: ($) =>
-      seq(field("name", alias($.identifier, $.function_name)), field("args", alias($._query_arguments, $.arguments))),
+      seq(
+        field("name", choice(alias($.identifier, $.function_name), $.variable)),
+        field("args", alias($._query_arguments, $.arguments)),
+      ),
 
     _query_arguments: ($) => seq(token.immediate("("), optional($._value), ")"),
 
@@ -121,7 +139,7 @@ module.exports = grammar({
       prec.right(
         seq(
           "@plugin",
-          optional(seq("(", sep(",", alias($.identifier, $.import_option)), ")")),
+          optional(seq("(", sep(",", seq(alias($.identifier, $.import_option), optional(seq("=", $._value)))), ")")),
           field("plugin", choice($.string_value, $.call_expression, $.variable)),
           ";",
         ),
@@ -131,7 +149,7 @@ module.exports = grammar({
     namespace_statement: ($) =>
       seq(
         "@namespace",
-        field("prefix", optional(alias($.identifier, $.namespace_name))),
+        field("prefix", optional(choice(alias($.identifier, $.namespace_name), $.variable, $.expand_variable))),
         field("namespace", choice($.string_value, $.call_expression)),
         ";",
       ),
@@ -139,7 +157,15 @@ module.exports = grammar({
     keyframes_statement: ($) =>
       seq(
         field("keyword", alias(choice("@keyframes", /@[-a-z]+keyframes/), $.keyword)),
-        field("name", choice(alias($.identifier, $.keyframes_name), $.variable, $.string_value)),
+        field(
+          "name",
+          choice(
+            alias($.identifier, $.keyframes_name),
+            $.variable,
+            $.string_value,
+            alias($._query_lookup, $.index_expression),
+          ),
+        ),
         $.block,
       ),
 
@@ -177,6 +203,7 @@ module.exports = grammar({
         $.unary_query,
         $.selector_query,
         $.parenthesized_query,
+        alias($._query_lookup, $.index_expression),
       ),
 
     feature_query: ($) => seq("(", alias($.identifier, $.feature_name), ":", repeat1($._value), ")"),
@@ -207,19 +234,21 @@ module.exports = grammar({
       seq(
         "{",
         field("stmts", repeat($._item)),
-        optional(
-          choice(
-            alias($.last_declaration, $.declaration),
-            alias($.last_mixin, $.mixin),
-            alias($._last_call_statement, $.call_statement),
-          ),
-        ),
+        optional(choice(alias($.last_declaration, $.declaration), alias($.last_mixin, $.mixin))),
         "}",
       ),
 
-    declaration: ($) => seq($._property, field("value", optional($._list_value)), ";"),
+    declaration: ($) => seq($._property, field("value", optional(choice($._list_value, $._other_value))), ";"),
 
-    last_declaration: ($) => seq($._property, field("value", $._list_value)),
+    // Values that only a variable or a property takes.
+    _other_value: ($) =>
+      choice(
+        alias("-", $.keyword),
+        // Custom properties and the like, holding what is not Less: `() => { ... }`.
+        alias($._permissive_value, $.permissive_value),
+      ),
+
+    last_declaration: ($) => seq($._property, field("value", choice($._list_value, alias("-", $.keyword)))),
 
     // `+:` and `+_:` merge the values of repeated properties.
     _property: ($) =>
@@ -227,10 +256,23 @@ module.exports = grammar({
         // `*zoom` is the legacy IE property hack.
         field(
           "property",
-          choice(alias($.identifier, $.property_name), alias(token(/\*[a-zA-Z_][a-zA-Z0-9_-]*/), $.property_name)),
+          choice(
+            alias($.identifier, $.property_name),
+            alias($._star_property, $.property_name),
+            // A map key such as `2xs` or `0`.
+            alias($._digit_property, $.property_name),
+          ),
         ),
         optional(field("merge", choice("+", "+_"))),
         ":",
+      ),
+
+    _star_property: ($) =>
+      prec.right(
+        seq(
+          token(/\*[a-zA-Z_-][a-zA-Z0-9_-]*/),
+          repeat(choice(token.immediate(/[a-zA-Z0-9_-]+/), alias($._immediate_interpolation, $.interpolated_variable))),
+        ),
       ),
 
     // Guards
@@ -243,7 +285,7 @@ module.exports = grammar({
     _guard_parenthesized_expression: ($) => seq("(", $._value, ")"),
 
     guard_unary_expression: ($) =>
-      prec.left(seq(field("op", choice("not", "only")), field("expr", $._guard_expression))),
+      prec.left(seq(field("op", choice("not", "only")), field("expr", choice($._guard_expression, $.variable)))),
 
     guard_binary_expression: ($) =>
       prec.left(
@@ -252,7 +294,14 @@ module.exports = grammar({
 
     // Variables
 
-    variable: ($) => seq($._sigil, field("name", alias($._identifier, $.variable_name))),
+    variable: ($) =>
+      seq(
+        $._sigil,
+        field(
+          "name",
+          choice(alias($._identifier, $.variable_name), alias(token.immediate(/[0-9][a-zA-Z0-9_-]*/), $.variable_name)),
+        ),
+      ),
 
     expand_variable: ($) => seq("@@", field("name", alias($._identifier, $.variable_name))),
 
@@ -263,7 +312,9 @@ module.exports = grammar({
           field("name", $.variable),
           ":",
           choice(
-            seq(field("value", choice($._value, alias($._variable_list, $.compound_value))), ";"),
+            seq(field("value", choice($._value, alias($._variable_list, $.compound_value), $._other_value)), ";"),
+            // A selector list, such as `@buttons: .btn, input[type=submit];`. The scanner tells it from a value.
+            seq($._selectors_start, field("value", $.selectors), ";"),
             // Preferred over a block value followed by an empty statement.
             prec.dynamic(1, prec.right(seq(field("value", $.block), optional(";")))),
           ),
@@ -277,9 +328,9 @@ module.exports = grammar({
     interpolated_variable: ($) =>
       seq(
         choice("@{", "${"),
-        field("name", alias($._identifier, $.variable_name)),
+        field("name", alias($._interpolation_name, $.variable_name)),
         repeat(choice($._immediate_interpolation, token.immediate(/[a-zA-Z0-9_-]+/))),
-        optional(seq(token.immediate("["), optional($._index), "]")),
+        repeat(seq(token.immediate("["), optional($._index), "]")),
         "}",
       ),
 
@@ -299,9 +350,11 @@ module.exports = grammar({
     _immediate_interpolation: ($) =>
       seq(
         choice(token.immediate("@{"), token.immediate("${")),
-        field("name", alias($._identifier, $.variable_name)),
+        field("name", alias($._interpolation_name, $.variable_name)),
         "}",
       ),
+
+    _interpolation_name: (_) => /[a-zA-Z0-9_\u0080-\uffff-]+/,
 
     // `$color` reads the value of the `color` property.
     property_variable: (_) => /\$@?[a-zA-Z_-][a-zA-Z0-9_-]*/,
@@ -313,7 +366,10 @@ module.exports = grammar({
 
     selectors: ($) => seq($._root_selector, repeat(seq(",", $._root_selector))),
 
-    _root_selector: ($) => choice($._selector, $.leading_combinator_selector),
+    _root_selector: ($) => choice($._selector, $.leading_combinator_selector, $.trailing_combinator_selector),
+
+    // `ul > { li { ... } }` leaves the other side to the nested rules.
+    trailing_combinator_selector: ($) => seq(field("parent", $._selector), field("op", choice(">", "~", "+"))),
 
     _selector: ($) =>
       choice(
@@ -331,6 +387,7 @@ module.exports = grammar({
         $.class_selector,
         $.pseudo_class_selector,
         $.pseudo_element_selector,
+        $.namespace_selector,
         $.integer_value,
         $.float_value,
       ),
@@ -349,7 +406,12 @@ module.exports = grammar({
     descendant_selector: ($) =>
       prec.left(seq(field("ancestor", $._selector), $._descendant_operator, field("descendant", $._selector))),
 
-    child_selector: ($) => prec.left(seq(field("parent", $._selector), ">", field("child", $._selector))),
+    // `^` and `^^` are the removed shadow-piercing combinators Less still reads.
+    child_selector: ($) =>
+      prec.left(seq(field("parent", $._selector), choice(">", "^", "^^"), field("child", $._selector))),
+
+    // `svg|a`.
+    namespace_selector: ($) => prec.left(seq($._selector, "|", $._selector)),
 
     sibling_selector: ($) => prec.left(seq(field("left", $._selector), "~", field("right", $._selector))),
 
@@ -368,7 +430,14 @@ module.exports = grammar({
         ),
       ),
 
-    class_selector: ($) => prec.left(seq(".", field("name", alias($.identifier, $.class_name)))),
+    class_selector: ($) =>
+      prec.left(
+        choice(
+          seq(".", field("name", alias($.identifier, $.class_name))),
+          // `.3D()`: without the scanner `.3D` reads as a number.
+          seq(alias($._digit_dot, "."), field("name", alias(token.immediate(/[0-9][a-zA-Z0-9_-]*/), $.class_name))),
+        ),
+      ),
 
     pseudo_class_selector: ($) =>
       seq(
@@ -379,7 +448,11 @@ module.exports = grammar({
 
     // Only numbers and selectors: a value word would swallow `picture:has` in `:not(picture:has(img))`.
     pseudo_class_arguments: ($) =>
-      seq(token.immediate("("), sep(",", choice($._selector, repeat1($._pseudo_value))), ")"),
+      seq(
+        token.immediate("("),
+        sep(",", choice($._selector, $.leading_combinator_selector, repeat1($._pseudo_value))),
+        ")",
+      ),
 
     _pseudo_value: ($) =>
       choice(
@@ -393,6 +466,7 @@ module.exports = grammar({
     attribute_selector: ($) =>
       seq(
         "[",
+        optional(seq(optional(alias(choice($.identifier, "*"), $.namespace_name)), "|")),
         field("name", alias($.identifier, $.attribute_name)),
         optional(seq(field("op", choice("=", "~=", "^=", "|=", "*=", "$=")), field("value", $._value))),
         "]",
@@ -426,12 +500,15 @@ module.exports = grammar({
               $.string_value,
               $.integer_value,
               $.color_value,
+              alias($._spaced_params, $.compound_value),
             ),
           ),
           optional(choice(",", ";")),
           ")",
         ),
       ),
+
+    _spaced_params: ($) => seq($.variable, repeat1($.variable)),
 
     keyword_param: ($) => seq(field("var", $.variable), ":", field("value", $._value)),
 
@@ -466,7 +543,20 @@ module.exports = grammar({
         $.index_expression,
         $.property_variable,
         $.anonymous_mixin,
+        $.escaped_value,
+        // A lone selector kept in a variable: `@hook: .theme;`.
+        prec(-1, $.class_selector),
+        prec(-1, $.id_selector),
+        // `@detached()` calls a detached ruleset held in a variable.
+        alias($._variable_call, $.mixin_value),
       ),
+
+    // `~(1, 2, 3)` keeps a list as it is written.
+    escaped_value: ($) => seq("~", token.immediate("("), sep(choice(",", ";"), $._value), ")"),
+
+    _variable_call: ($) => seq(field("name", $.variable), field("args", alias($._no_arguments, $.arguments))),
+
+    _no_arguments: ($) => seq(token.immediate("("), ")"),
 
     // `.(@value, @key) { ... }` and `#(@value) { ... }`, as passed to `each()`.
     anonymous_mixin: ($) => seq(choice(".(", "#("), sep(choice(",", ";"), $.variable), ")", $.block),
@@ -482,7 +572,7 @@ module.exports = grammar({
     // Inline JavaScript: `\`...\`` or escaped `~\`...\``.
     javascript_value: (_) => token(seq(optional("~"), "`", /[^`]*/, "`")),
 
-    parenthesized_value: ($) => prec.left(seq("(", $._value, ")")),
+    parenthesized_value: ($) => prec.left(seq("(", optional($._value), ")")),
 
     important_value: ($) => prec.right(seq($._value, $.important)),
 
@@ -498,20 +588,28 @@ module.exports = grammar({
           "~",
           token.immediate('"'),
           repeat(choice(/([^"\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
-          '"',
+          choice('"', token(prec(2, /@\{[^}"\n]*"/))),
         ),
         seq(
           "~",
           token.immediate("'"),
           repeat(choice(/([^'\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
-          "'",
+          choice("'", token(prec(2, /@\{[^}'\n]*'/))),
         ),
       ),
 
     _string_value: ($) =>
       choice(
-        seq('"', repeat(choice(/([^"\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)), '"'),
-        seq("'", repeat(choice(/([^'\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)), "'"),
+        seq(
+          '"',
+          repeat(choice(/([^"\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
+          choice('"', token(prec(2, /@\{[^}"\n]*"/))),
+        ),
+        seq(
+          "'",
+          repeat(choice(/([^'\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
+          choice("'", token(prec(2, /@\{[^}'\n]*'/))),
+        ),
       ),
 
     _string_misc_characters: ($) => token(prec(2, choice(/@[^\{]/, "//", "/*", "*/"))),

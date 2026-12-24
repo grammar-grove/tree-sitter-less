@@ -6,6 +6,10 @@
 enum TokenType {
     DESCENDANT_OP,
     AT_SIGIL,
+    DIGIT_PROPERTY,
+    DIGIT_DOT,
+    PERMISSIVE_VALUE,
+    SELECTORS_START,
 };
 
 void *tree_sitter_less_external_scanner_create(void) { return NULL; }
@@ -95,6 +99,212 @@ static bool scan_at_sigil(TSLexer *lexer) {
     return true;
 }
 
+static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
+
+// A map key that starts with a digit: `2xs:` or `0:`, followed by a space.
+static bool scan_digit_property(TSLexer *lexer) {
+    while (is_name_char(lexer->lookahead)) {
+        lexer->advance(lexer, false);
+    }
+    lexer->mark_end(lexer);
+    while (iswspace(lexer->lookahead)) {
+        lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead != ':') {
+        return false;
+    }
+    lexer->advance(lexer, false);
+    lexer->result_symbol = DIGIT_PROPERTY;
+    return iswspace(lexer->lookahead) || lexer->lookahead == '-';
+}
+
+// The `.` of a mixin named like `.3D(`, which the grammar would read as a number.
+static bool scan_digit_dot(TSLexer *lexer) {
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    if (!is_digit(lexer->lookahead)) {
+        return false;
+    }
+    bool has_letter = false;
+    while (is_name_char(lexer->lookahead)) {
+        has_letter = has_letter || !is_digit(lexer->lookahead);
+        lexer->advance(lexer, false);
+    }
+    lexer->result_symbol = DIGIT_DOT;
+    return has_letter && lexer->lookahead == '(';
+}
+
+// What reading ahead to the `;` or `}` that ends a value has found.
+typedef struct {
+    bool foreign;          // an arrow `=>`, or a `*` standing for an argument as in `read (*, *)`
+    bool not_selector;     // something a selector list cannot hold
+    bool selector_start;   // an item starting like `.a`, `#a`, `[`, `&`, `:` or `*`
+    bool joined;           // a `,`, `>`, `~` or `+` between items
+    bool only_selector;    // syntax no value has: `&`, a leading `:` or `*`, `[a=b]`, `]:hover`, `.a:hover`
+    bool child_or_sibling; // a `>` or `~` between items
+} ValueShape;
+
+static bool is_hex_digit(int32_t c) { return is_digit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); }
+
+// Reading ahead gives up after this many colons: each `name:` starts a new read, so an unclosed string or comment
+// would otherwise be read to the end of the file once per colon.
+#define MAX_COLONS 256
+
+// Reads a block comment whose `/` has been consumed and whose `*` is next.
+static void skip_block_comment(TSLexer *lexer, uint32_t *colons) {
+    lexer->advance(lexer, false);
+    int32_t last = 0;
+    while (!lexer->eof(lexer) && !(last == '*' && lexer->lookahead == '/')) {
+        last = lexer->lookahead;
+        *colons += last == ':';
+        lexer->advance(lexer, false);
+        if (*colons > MAX_COLONS) {
+            return;
+        }
+    }
+    if (!lexer->eof(lexer)) {
+        lexer->advance(lexer, false);
+    }
+}
+
+// Reads the name after a `#` and tells whether it is an id and not a color.
+static bool read_id(TSLexer *lexer) {
+    bool hex = true;
+    while (is_name_char(lexer->lookahead)) {
+        hex = hex && is_hex_digit(lexer->lookahead);
+        lexer->advance(lexer, false);
+    }
+    return !hex;
+}
+
+// Reads a value. The end of the token stays where the caller marked it until the value proves to be foreign, and
+// follows the last character from then on.
+static ValueShape read_value(TSLexer *lexer) {
+    ValueShape shape = {0};
+    uint32_t depth = 0;
+    int32_t quote = 0;
+    int32_t previous = 0;
+    bool item_start = true;
+    bool first = true;
+    bool after_colon = false;
+    bool in_brackets = false;
+    bool class_item = false;
+    uint32_t colons = 0;
+    while (!lexer->eof(lexer) && (shape.foreign || colons <= MAX_COLONS)) {
+        int32_t c = lexer->lookahead;
+        if (!quote && depth == 0 && (c == ';' || c == '}')) {
+            break;
+        }
+        lexer->advance(lexer, false);
+        colons += c == ':';
+        if (!quote && c == '/' && lexer->lookahead == '*') {
+            skip_block_comment(lexer, &colons);
+            if (shape.foreign) {
+                lexer->mark_end(lexer);
+            }
+            continue;
+        }
+        bool top = depth == 0 && !quote;
+        if (c == '\\' && !lexer->eof(lexer)) {
+            lexer->advance(lexer, false);
+        } else if (quote) {
+            // Inline JavaScript in backticks runs over lines.
+            if (c == quote || (c == '\n' && quote != '`')) {
+                quote = 0;
+            }
+        } else if (c == '"' || c == '\'' || c == '`') {
+            quote = c;
+            shape.not_selector = shape.not_selector || depth == 0;
+        } else if (c == '(' || c == '[' || c == '{') {
+            if (c == '[') {
+                in_brackets = true;
+            }
+            if (top && c == '[') {
+                shape.selector_start = shape.selector_start || item_start;
+            } else if (top && c == '(') {
+                // Only the arguments of a pseudo class, as in `.a:not(.b)`.
+                shape.not_selector = shape.not_selector || !after_colon;
+            } else if (top && c == '{' && previous != '@' && previous != '$') {
+                // The block of a rule, not a value: stop before reading all of it.
+                if (!shape.foreign) {
+                    shape.not_selector = true;
+                    break;
+                }
+            }
+            depth++;
+        } else if ((c == ')' || c == ']' || c == '}') && depth > 0) {
+            depth--;
+            in_brackets = in_brackets && c != ']';
+        } else if ((previous == '=' && c == '>') || (previous == '(' && c == '*' && lexer->lookahead == ',')) {
+            shape.foreign = true;
+        } else if (depth > 0) {
+            // Inside brackets only an attribute operator matters.
+            shape.only_selector = shape.only_selector || (c == '=' && in_brackets);
+        } else if (c == '.' && is_name_char(lexer->lookahead) && !is_digit(lexer->lookahead)) {
+            shape.selector_start = shape.selector_start || item_start;
+            class_item = class_item || item_start;
+            // `.a .b` is a descendant selector.
+            shape.joined = shape.joined || (item_start && !first);
+        } else if (c == '#' && lexer->lookahead != '{') {
+            bool id = read_id(lexer);
+            shape.selector_start = shape.selector_start || (item_start && id);
+            shape.not_selector = shape.not_selector || !id;
+            class_item = class_item || (item_start && id);
+            c = 'a';
+        } else if (c == '&') {
+            shape.only_selector = true;
+            shape.selector_start = true;
+        } else if (c == ':') {
+            after_colon = true;
+            shape.only_selector = shape.only_selector || first || previous == ']' || class_item;
+            shape.selector_start = shape.selector_start || item_start;
+        } else if (c == '*' && item_start && (first || previous == ',')) {
+            shape.only_selector = true;
+            shape.selector_start = true;
+        } else if (c == ',' || c == '>' || c == '~' || c == '+') {
+            shape.joined = true;
+            shape.child_or_sibling = shape.child_or_sibling || c == '>' || c == '~';
+        } else if (c == '@') {
+            shape.not_selector = shape.not_selector || lexer->lookahead != '{';
+        } else if (item_start && (is_digit(c) || c == '-' || c == '!' || c == '%' || c == '=' || c == '<')) {
+            shape.not_selector = true;
+        }
+        if (!iswspace(c)) {
+            previous = c;
+            first = false;
+            if (shape.foreign) {
+                lexer->mark_end(lexer);
+            }
+        }
+        item_start = iswspace(c) || c == ',' || c == '>' || c == '~' || c == '+';
+        class_item = class_item && !item_start;
+    }
+    return shape;
+}
+
+static bool is_selector_list(ValueShape shape) {
+    if (shape.not_selector || shape.foreign) {
+        return false;
+    }
+    return shape.only_selector || (shape.joined && shape.selector_start) || shape.child_or_sibling;
+}
+
+// A value that Less passes through untouched, running to the `;` or `}` closing the declaration, or the empty token
+// that opens a selector list held by a variable.
+static bool scan_value(TSLexer *lexer, const bool *valid_symbols) {
+    lexer->mark_end(lexer);
+    ValueShape shape = read_value(lexer);
+    if (shape.foreign && valid_symbols[PERMISSIVE_VALUE]) {
+        lexer->result_symbol = PERMISSIVE_VALUE;
+        return true;
+    }
+    if (valid_symbols[SELECTORS_START] && is_selector_list(shape)) {
+        lexer->result_symbol = SELECTORS_START;
+        return true;
+    }
+    return false;
+}
+
 // Whitespace is a descendant combinator when a selector follows it.
 bool tree_sitter_less_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
@@ -104,6 +314,19 @@ bool tree_sitter_less_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
     if (valid_symbols[AT_SIGIL] && lexer->lookahead == '@') {
         return scan_at_sigil(lexer);
+    }
+    // Error recovery marks every token valid: a value running to the next `;` would swallow good code.
+    bool recovering = valid_symbols[DESCENDANT_OP] && valid_symbols[PERMISSIVE_VALUE];
+    if (valid_symbols[DIGIT_PROPERTY] && is_digit(lexer->lookahead)) {
+        return scan_digit_property(lexer);
+    }
+    if (valid_symbols[DIGIT_DOT] && !valid_symbols[SELECTORS_START] && lexer->lookahead == '.' &&
+        !(spaced && valid_symbols[DESCENDANT_OP])) {
+        return scan_digit_dot(lexer);
+    }
+    // `@` is left to the sigil above and `{` opens a detached ruleset.
+    if (valid_symbols[PERMISSIVE_VALUE] && !recovering && lexer->lookahead != '{') {
+        return scan_value(lexer, valid_symbols);
     }
     if (!valid_symbols[DESCENDANT_OP] || !spaced) {
         return false;

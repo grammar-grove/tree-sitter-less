@@ -82,3 +82,4 @@
 (id_selector "#" @punctuation.delimiter)
 
 (property_variable) @variable
+(permissive_value) @string.special

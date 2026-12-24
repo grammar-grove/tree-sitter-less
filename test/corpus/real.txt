@@ -607,3 +607,494 @@ Call closing a block and a list ending in a comma
     (compound_value
       (plain_value)
       (plain_value))))
+
+==================================
+Selector lists kept in variables
+==================================
+
+@hooks: .btn, input[type="submit"], a:hover;
+@nest: .menu > li, &:focus, ::selection, *;
+@path: #app .panel;
+@plain: Arial, sans-serif;
+@hook: .theme;
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (selectors
+      (class_selector
+        (class_name))
+      (compound_selector
+        (tag_name)
+        (attribute_selector
+          (attribute_name)
+          (string_value)))
+      (compound_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name)))))
+  (variable_def
+    (variable
+      (variable_name))
+    (selectors
+      (child_selector
+        (class_selector
+          (class_name))
+        (tag_name))
+      (compound_selector
+        (nesting_selector)
+        (pseudo_class_selector
+          (class_name)))
+      (pseudo_element_selector
+        (tag_name))
+      (universal_selector)))
+  (variable_def
+    (variable
+      (variable_name))
+    (selectors
+      (descendant_selector
+        (id_selector
+          (id_name))
+        (class_selector
+          (class_name)))))
+  (variable_def
+    (variable
+      (variable_name))
+    (compound_value
+      (plain_value)
+      (plain_value)))
+  (variable_def
+    (variable
+      (variable_name))
+    (class_selector
+      (class_name))))
+
+==================================
+Map keys that start with a digit
+==================================
+
+@sizes: { 2xl: 32px; 0 : none };
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value
+          (unit)))
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+==================================
+Trailing and removed combinators
+==================================
+
+nav > { a { top: 0 } }
+.a ^ .b ^^ .c { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (trailing_combinator_selector
+        (tag_name)))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (rule_set
+    (selectors
+      (child_selector
+        (child_selector
+          (class_selector
+            (class_name))
+          (class_selector
+            (class_name)))
+        (class_selector
+          (class_name))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Namespaced selectors
+==================================
+
+svg|a, *|b, [xlink|href], [|data] { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (namespace_selector
+        (tag_name)
+        (tag_name))
+      (namespace_selector
+        (universal_selector)
+        (tag_name))
+      (attribute_selector
+        (namespace_name)
+        (attribute_name))
+      (attribute_selector
+        (attribute_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Names starting with a digit
+==================================
+
+@9: -dim;
+.2x(@a) { top: @a }
+.a { .2x(1); width: .5em; }
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (plain_value))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name)))
+    (block
+      (declaration
+        (property_name)
+        (variable
+          (variable_name)))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (mixin
+        (class_selector
+          (class_name))
+        (arguments
+          (integer_value)))
+      (declaration
+        (property_name)
+        (float_value
+          (unit))))))
+
+==================================
+Lookups in interpolation and queries
+==================================
+
+.a { b: "@{map[@key][name]}"; c: "@{open"; }
+@media #ns.queries()[@wide] { .a { top: 0 } }
+@media @map[@deep][query] { .a { top: 0 } }
+@keyframes @map[name] { to { top: 0 } }
+&-item@{2} { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (string_value
+          (interpolated_variable
+            (variable_name)
+            (variable
+              (variable_name))
+            (property_name))))
+      (declaration
+        (property_name)
+        (string_value))))
+  (media_statement
+    (index_expression
+      (mixin_value
+        (id_selector
+          (id_name))
+        (class_selector
+          (class_name))
+        (arguments))
+      (variable
+        (variable_name)))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (media_statement
+    (index_expression
+      (variable
+        (variable_name))
+      (variable
+        (variable_name))
+      (property_name))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (keyframes_statement
+    (keyword)
+    (index_expression
+      (variable
+        (variable_name))
+      (property_name))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (rule_set
+    (selectors
+      (compound_selector
+        (nesting_selector
+          (suffix))
+        (tag_name
+          (interpolated_variable
+            (variable_name)))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Values Less passes through
+==================================
+
+.a {
+  --hook: () => { one; two; };
+  --read: get (*, *, mode=@mode) x;
+  --plain: 1px solid;
+  --gap: ( /* one; two */ );
+  d: -;
+}
+@later: () => { x; };
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (permissive_value))
+      (declaration
+        (property_name)
+        (permissive_value))
+      (declaration
+        (property_name)
+        (compound_value
+          (integer_value
+            (unit))
+          (plain_value)))
+      (declaration
+        (property_name)
+        (parenthesized_value
+          (comment)))
+      (declaration
+        (property_name)
+        (keyword))))
+  (variable_def
+    (variable
+      (variable_name))
+    (permissive_value)))
+
+==================================
+Detached ruleset calls and lists kept as written
+==================================
+
+@out: @rules();
+.a { b: ~(1; 2; 3); }
+each(~(1 2); { c: @value }) .d { top: 0 }
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (mixin_value
+      (variable
+        (variable_name))
+      (arguments)))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (escaped_value
+          (integer_value)
+          (integer_value)
+          (integer_value)))))
+  (call_statement
+    (call_expression
+      (function_name)
+      (arguments
+        (escaped_value
+          (compound_value
+            (integer_value)
+            (integer_value)))
+        (block
+          (declaration
+            (property_name)
+            (variable
+              (variable_name)))))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==================================
+Odd at rules and guards
+==================================
+
+@plugin (mode=fast) "clamp";
+@namespace @prefix "http://www.w3.org/2000/svg";
+@-moz-document @fn("x") { .a { top: 0 } }
+@odd name 42 (bar) { .a { top: 0 } }
+.a when not @flag { top: 0 }
+.m(@a @b) { top: @a }
+:not(:has(> .a)), :has(> .b) { top: 0 }
+.a { *-z-${name}: 1px; }
+
+---
+
+(stylesheet
+  (plugin_statement
+    (import_option)
+    (plain_value)
+    (string_value))
+  (namespace_statement
+    (variable
+      (variable_name))
+    (string_value))
+  (at_rule
+    (at_keyword)
+    (call_expression
+      (variable
+        (variable_name))
+      (arguments
+        (string_value)))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (at_rule
+    (at_keyword)
+    (keyword_query)
+    (integer_value)
+    (parenthesized_query
+      (keyword_query))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (guard
+      (guard_unary_expression
+        (variable
+          (variable_name))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (compound_value
+        (variable
+          (variable_name))
+        (variable
+          (variable_name))))
+    (block
+      (declaration
+        (property_name)
+        (variable
+          (variable_name)))))
+  (rule_set
+    (selectors
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (pseudo_class_selector
+            (class_name)
+            (arguments
+              (leading_combinator_selector
+                (class_selector
+                  (class_name)))))))
+      (pseudo_class_selector
+        (class_name)
+        (arguments
+          (leading_combinator_selector
+            (class_selector
+              (class_name))))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name
+          (interpolated_variable
+            (variable_name)))
+        (integer_value
+          (unit))))))
