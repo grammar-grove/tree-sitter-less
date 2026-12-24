@@ -80,3 +80,5 @@
 
 ["," ":" ";"] @punctuation.delimiter
 (id_selector "#" @punctuation.delimiter)
+
+(property_variable) @variable

@@ -19,6 +19,22 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+These are accepted by Less and give an error here:
+
+- A property that starts with a digit, such as the `2xs:` or `0:` keys of a map written as a ruleset: it cannot be told
+  from a number without breaking sizes like `2px`.
+- A selector list as a variable value (`@inputs: input[type=text], textarea;`): a value is parsed as a value, not as a
+  selector. Quote it with `~"..."`.
+- A selector ending in a combinator (`table > { ... }`), CSS namespace selectors (`foo|h1`, `[|prop]`) and the removed
+  `^` combinator.
+- A lookup inside an interpolation that starts with another lookup (`"@{theme[@nested][name]}"`), an unclosed `@{` in a
+  quoted string, and a lookup on a media query (`@media #ns.queries()[@wide]`).
+- Properties that are only a prefix (`@-`, `*-z-${name}`), custom property values that are not Less (`--x: () => {}`),
+  `@plugin (key=value)`, a variable as the `@namespace` prefix, `when not @a` without parentheses, and a variable or
+  mixin name that starts with a digit (`@3`, `.3D()`).
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

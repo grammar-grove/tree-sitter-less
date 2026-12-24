@@ -146,6 +146,25 @@
     }
   },
   {
+    "type": "anonymous_mixin",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "block",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "arguments",
     "named": true,
     "fields": {},
@@ -155,6 +174,10 @@
       "types": [
         {
           "type": "adjacent_sibling_selector",
+          "named": true
+        },
+        {
+          "type": "anonymous_mixin",
           "named": true
         },
         {
@@ -258,6 +281,10 @@
           "named": true
         },
         {
+          "type": "property_variable",
+          "named": true
+        },
+        {
           "type": "pseudo_class_selector",
           "named": true
         },
@@ -318,6 +345,10 @@
             "named": true
           },
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "feature_query",
             "named": true
           },
@@ -362,6 +393,10 @@
         },
         {
           "type": "block",
+          "named": true
+        },
+        {
+          "type": "tag_name",
           "named": true
         }
       ]
@@ -431,6 +466,10 @@
         "required": false,
         "types": [
           {
+            "type": "anonymous_mixin",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
@@ -499,6 +538,10 @@
             "named": true
           },
           {
+            "type": "property_variable",
+            "named": true
+          },
+          {
             "type": "string_value",
             "named": true
           },
@@ -516,8 +559,12 @@
     "fields": {
       "left": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
+          {
+            "type": "anonymous_mixin",
+            "named": true
+          },
           {
             "type": "binary_expression",
             "named": true
@@ -579,6 +626,10 @@
             "named": true
           },
           {
+            "type": "property_variable",
+            "named": true
+          },
+          {
             "type": "string_value",
             "named": true
           },
@@ -590,7 +641,7 @@
       },
       "op": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "%",
@@ -606,6 +657,10 @@
           },
           {
             "type": "-",
+            "named": false
+          },
+          {
+            "type": "./",
             "named": false
           },
           {
@@ -625,6 +680,10 @@
             "named": false
           },
           {
+            "type": "=<",
+            "named": false
+          },
+          {
             "type": ">",
             "named": false
           },
@@ -636,8 +695,12 @@
       },
       "right": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
+          {
+            "type": "anonymous_mixin",
+            "named": true
+          },
           {
             "type": "binary_expression",
             "named": true
@@ -699,6 +762,10 @@
             "named": true
           },
           {
+            "type": "property_variable",
+            "named": true
+          },
+          {
             "type": "string_value",
             "named": true
           },
@@ -708,6 +775,28 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "float_value",
+          "named": true
+        },
+        {
+          "type": "integer_value",
+          "named": true
+        },
+        {
+          "type": "plain_value",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -833,6 +922,10 @@
       "required": false,
       "types": [
         {
+          "type": "call_statement",
+          "named": true
+        },
+        {
           "type": "declaration",
           "named": true
         },
@@ -892,6 +985,10 @@
       "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "anonymous_mixin",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -958,6 +1055,10 @@
         },
         {
           "type": "plain_value",
+          "named": true
+        },
+        {
+          "type": "property_variable",
           "named": true
         },
         {
@@ -1237,6 +1338,10 @@
       "required": true,
       "types": [
         {
+          "type": "anonymous_mixin",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
@@ -1305,6 +1410,10 @@
           "named": true
         },
         {
+          "type": "property_variable",
+          "named": true
+        },
+        {
           "type": "string_value",
           "named": true
         },
@@ -1345,8 +1454,12 @@
       },
       "value": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
+          {
+            "type": "anonymous_mixin",
+            "named": true
+          },
           {
             "type": "binary_expression",
             "named": true
@@ -1413,6 +1526,10 @@
           },
           {
             "type": "plain_value",
+            "named": true
+          },
+          {
+            "type": "property_variable",
             "named": true
           },
           {
@@ -1688,6 +1805,10 @@
       "required": true,
       "types": [
         {
+          "type": "anonymous_mixin",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
@@ -1760,6 +1881,10 @@
           "named": true
         },
         {
+          "type": "property_variable",
+          "named": true
+        },
+        {
           "type": "string_value",
           "named": true
         },
@@ -1823,6 +1948,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "anonymous_mixin",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -1900,6 +2029,10 @@
           "named": true
         },
         {
+          "type": "property_variable",
+          "named": true
+        },
+        {
           "type": "string_value",
           "named": true
         },
@@ -1925,6 +2058,10 @@
           {
             "type": ")",
             "named": false
+          },
+          {
+            "type": "anonymous_mixin",
+            "named": true
           },
           {
             "type": "binary_expression",
@@ -2000,6 +2137,10 @@
           },
           {
             "type": "plain_value",
+            "named": true
+          },
+          {
+            "type": "property_variable",
             "named": true
           },
           {
@@ -2039,6 +2180,10 @@
             "named": false
           },
           {
+            "type": "anonymous_mixin",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
@@ -2112,6 +2257,10 @@
           },
           {
             "type": "plain_value",
+            "named": true
+          },
+          {
+            "type": "property_variable",
             "named": true
           },
           {
@@ -2143,6 +2292,10 @@
             "named": false
           },
           {
+            "type": "anonymous_mixin",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
@@ -2216,6 +2369,10 @@
           },
           {
             "type": "plain_value",
+            "named": true
+          },
+          {
+            "type": "property_variable",
             "named": true
           },
           {
@@ -2299,63 +2456,7 @@
         "required": true,
         "types": [
           {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
             "type": "call_expression",
-            "named": true
-          },
-          {
-            "type": "color_value",
-            "named": true
-          },
-          {
-            "type": "expand_variable",
-            "named": true
-          },
-          {
-            "type": "float_value",
-            "named": true
-          },
-          {
-            "type": "grid_value",
-            "named": true
-          },
-          {
-            "type": "important_value",
-            "named": true
-          },
-          {
-            "type": "index_expression",
-            "named": true
-          },
-          {
-            "type": "integer_value",
-            "named": true
-          },
-          {
-            "type": "javascript_value",
-            "named": true
-          },
-          {
-            "type": "keyword",
-            "named": true
-          },
-          {
-            "type": "mixin_value",
-            "named": true
-          },
-          {
-            "type": "negated_value",
-            "named": true
-          },
-          {
-            "type": "parenthesized_value",
-            "named": true
-          },
-          {
-            "type": "plain_value",
             "named": true
           },
           {
@@ -2395,11 +2496,11 @@
         "required": false,
         "types": [
           {
-            "type": "binary_expression",
-            "named": true
+            "type": ",",
+            "named": false
           },
           {
-            "type": "block",
+            "type": "binary_query",
             "named": true
           },
           {
@@ -2407,63 +2508,27 @@
             "named": true
           },
           {
-            "type": "color_value",
+            "type": "feature_query",
             "named": true
           },
           {
-            "type": "compound_value",
+            "type": "keyword_query",
             "named": true
           },
           {
-            "type": "expand_variable",
+            "type": "parenthesized_query",
             "named": true
           },
           {
-            "type": "float_value",
-            "named": true
-          },
-          {
-            "type": "grid_value",
-            "named": true
-          },
-          {
-            "type": "important_value",
-            "named": true
-          },
-          {
-            "type": "index_expression",
-            "named": true
-          },
-          {
-            "type": "integer_value",
-            "named": true
-          },
-          {
-            "type": "javascript_value",
-            "named": true
-          },
-          {
-            "type": "keyword",
-            "named": true
-          },
-          {
-            "type": "mixin_value",
-            "named": true
-          },
-          {
-            "type": "negated_value",
-            "named": true
-          },
-          {
-            "type": "parenthesized_value",
-            "named": true
-          },
-          {
-            "type": "plain_value",
+            "type": "selector_query",
             "named": true
           },
           {
             "type": "string_value",
+            "named": true
+          },
+          {
+            "type": "unary_query",
             "named": true
           },
           {
@@ -2482,6 +2547,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "anonymous_mixin",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -2555,6 +2624,10 @@
           "named": true
         },
         {
+          "type": "property_variable",
+          "named": true
+        },
+        {
           "type": "string_value",
           "named": true
         },
@@ -2582,6 +2655,10 @@
             "named": true
           },
           {
+            "type": "property_variable",
+            "named": true
+          },
+          {
             "type": "variable",
             "named": true
           }
@@ -2592,11 +2669,19 @@
         "required": true,
         "types": [
           {
+            "type": "anonymous_mixin",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
           {
             "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "class_selector",
             "named": true
           },
           {
@@ -2613,6 +2698,10 @@
           },
           {
             "type": "grid_value",
+            "named": true
+          },
+          {
+            "type": "id_selector",
             "named": true
           },
           {
@@ -2652,6 +2741,10 @@
             "named": true
           },
           {
+            "type": "property_variable",
+            "named": true
+          },
+          {
             "type": "string_value",
             "named": true
           },
@@ -2683,7 +2776,7 @@
     "named": true,
     "fields": {
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -2692,6 +2785,28 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "expand_variable",
+          "named": true
+        },
+        {
+          "type": "property_name",
+          "named": true
+        },
+        {
+          "type": "property_variable",
+          "named": true
+        },
+        {
+          "type": "variable",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2732,6 +2847,10 @@
             "named": true
           },
           {
+            "type": "string_value",
+            "named": true
+          },
+          {
             "type": "variable",
             "named": true
           }
@@ -2762,6 +2881,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "anonymous_mixin",
+            "named": true
+          },
           {
             "type": "binary_expression",
             "named": true
@@ -2828,6 +2951,10 @@
           },
           {
             "type": "plain_value",
+            "named": true
+          },
+          {
+            "type": "property_variable",
             "named": true
           },
           {
@@ -2861,6 +2988,10 @@
         "required": true,
         "types": [
           {
+            "type": "anonymous_mixin",
+            "named": true
+          },
+          {
             "type": "binary_expression",
             "named": true
           },
@@ -2926,6 +3057,10 @@
           },
           {
             "type": "plain_value",
+            "named": true
+          },
+          {
+            "type": "property_variable",
             "named": true
           },
           {
@@ -3228,7 +3363,7 @@
     "fields": {
       "args": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "arguments",
@@ -3238,7 +3373,7 @@
       },
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "class_selector",
@@ -3268,6 +3403,20 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "class_selector",
+          "named": true
+        },
+        {
+          "type": "id_selector",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -3398,6 +3547,10 @@
       "required": true,
       "types": [
         {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
           "type": "binary_query",
           "named": true
         },
@@ -3440,6 +3593,10 @@
       "multiple": false,
       "required": true,
       "types": [
+        {
+          "type": "anonymous_mixin",
+          "named": true
+        },
         {
           "type": "binary_expression",
           "named": true
@@ -3509,6 +3666,10 @@
           "named": true
         },
         {
+          "type": "property_variable",
+          "named": true
+        },
+        {
           "type": "string_value",
           "named": true
         },
@@ -3543,63 +3704,7 @@
         "required": true,
         "types": [
           {
-            "type": "binary_expression",
-            "named": true
-          },
-          {
             "type": "call_expression",
-            "named": true
-          },
-          {
-            "type": "color_value",
-            "named": true
-          },
-          {
-            "type": "expand_variable",
-            "named": true
-          },
-          {
-            "type": "float_value",
-            "named": true
-          },
-          {
-            "type": "grid_value",
-            "named": true
-          },
-          {
-            "type": "important_value",
-            "named": true
-          },
-          {
-            "type": "index_expression",
-            "named": true
-          },
-          {
-            "type": "integer_value",
-            "named": true
-          },
-          {
-            "type": "javascript_value",
-            "named": true
-          },
-          {
-            "type": "keyword",
-            "named": true
-          },
-          {
-            "type": "mixin_value",
-            "named": true
-          },
-          {
-            "type": "negated_value",
-            "named": true
-          },
-          {
-            "type": "parenthesized_value",
-            "named": true
-          },
-          {
-            "type": "plain_value",
             "named": true
           },
           {
@@ -3612,6 +3717,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "import_option",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -4259,11 +4374,7 @@
         "required": true,
         "types": [
           {
-            "type": "adjacent_sibling_selector",
-            "named": true
-          },
-          {
-            "type": "attribute_selector",
+            "type": "anonymous_mixin",
             "named": true
           },
           {
@@ -4279,27 +4390,11 @@
             "named": true
           },
           {
-            "type": "child_selector",
-            "named": true
-          },
-          {
-            "type": "class_selector",
-            "named": true
-          },
-          {
             "type": "color_value",
             "named": true
           },
           {
-            "type": "compound_selector",
-            "named": true
-          },
-          {
             "type": "compound_value",
-            "named": true
-          },
-          {
-            "type": "descendant_selector",
             "named": true
           },
           {
@@ -4312,10 +4407,6 @@
           },
           {
             "type": "grid_value",
-            "named": true
-          },
-          {
-            "type": "id_selector",
             "named": true
           },
           {
@@ -4347,10 +4438,6 @@
             "named": true
           },
           {
-            "type": "nesting_selector",
-            "named": true
-          },
-          {
             "type": "parenthesized_value",
             "named": true
           },
@@ -4359,31 +4446,11 @@
             "named": true
           },
           {
-            "type": "pseudo_class_selector",
-            "named": true
-          },
-          {
-            "type": "pseudo_element_selector",
-            "named": true
-          },
-          {
-            "type": "sibling_selector",
-            "named": true
-          },
-          {
-            "type": "slash_selector",
+            "type": "property_variable",
             "named": true
           },
           {
             "type": "string_value",
-            "named": true
-          },
-          {
-            "type": "tag_name",
-            "named": true
-          },
-          {
-            "type": "universal_selector",
             "named": true
           },
           {
@@ -4418,11 +4485,15 @@
     "named": false
   },
   {
-    "type": "$",
+    "type": "#(",
     "named": false
   },
   {
     "type": "$=",
+    "named": false
+  },
+  {
+    "type": "${",
     "named": false
   },
   {
@@ -4474,7 +4545,15 @@
     "named": false
   },
   {
+    "type": ".(",
+    "named": false
+  },
+  {
     "type": "...",
+    "named": false
+  },
+  {
+    "type": "./",
     "named": false
   },
   {
@@ -4507,6 +4586,10 @@
   },
   {
     "type": "=",
+    "named": false
+  },
+  {
+    "type": "=<",
     "named": false
   },
   {
@@ -4601,6 +4684,10 @@
   {
     "type": "or",
     "named": false
+  },
+  {
+    "type": "property_variable",
+    "named": true
   },
   {
     "type": "selector",
