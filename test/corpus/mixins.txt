@@ -1,0 +1,189 @@
+==============================
+Definitions with parameters
+==============================
+
+.pad(@x; @y: 4px; @rest...) { padding: @x @y @rest }
+.tone(dark, @c) { color: @c }
+.any(...) { top: 0 }
+
+---
+
+(stylesheet
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name))
+      (keyword_param
+        (variable
+          (variable_name))
+        (integer_value
+          (unit)))
+      (variadic_param
+        (variable
+          (variable_name))))
+    (block
+      (declaration
+        (property_name)
+        (compound_value
+          (variable
+            (variable_name))
+          (variable
+            (variable_name))
+          (variable
+            (variable_name))))))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (plain_value)
+      (variable
+        (variable_name)))
+    (block
+      (declaration
+        (property_name)
+        (variable
+          (variable_name)))))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variadic_param))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==============================
+Pattern matching
+==============================
+
+.m(dark; @c) { color: @c }
+
+---
+
+(stylesheet
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (plain_value)
+      (variable
+        (variable_name)))
+    (block
+      (declaration
+        (property_name)
+        (variable
+          (variable_name))))))
+
+==============================
+Calls
+==============================
+
+.a {
+  .pad(1px, 2px);
+  .pad(@y: 2px, @x: 1px) !important;
+  .reset;
+  .spread(@list...);
+  .wrap({ color: red; });
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (mixin
+        (class_selector
+          (class_name))
+        (arguments
+          (integer_value
+            (unit))
+          (integer_value
+            (unit))))
+      (mixin
+        (class_selector
+          (class_name))
+        (arguments
+          (keyword_argument
+            (variable
+              (variable_name))
+            (integer_value
+              (unit)))
+          (keyword_argument
+            (variable
+              (variable_name))
+            (integer_value
+              (unit))))
+        (important))
+      (mixin
+        (class_selector
+          (class_name)))
+      (mixin
+        (class_selector
+          (class_name))
+        (arguments
+          (spread_argument
+            (variable
+              (variable_name)))))
+      (mixin
+        (class_selector
+          (class_name))
+        (arguments
+          (block
+            (declaration
+              (property_name)
+              (plain_value))))))))
+
+==============================
+Namespaced calls
+==============================
+
+.a {
+  #ns.pad();
+  #ns > .pad();
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (mixin
+        (id_selector
+          (id_name))
+        (class_selector
+          (class_name))
+        (arguments))
+      (mixin
+        (id_selector
+          (id_name))
+        (class_selector
+          (class_name))
+        (arguments)))))
+
+==============================
+Last call without a semicolon
+==============================
+
+.a { .reset() }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (mixin
+        (class_selector
+          (class_name))
+        (arguments)))))

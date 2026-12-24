@@ -1,0 +1,27 @@
+// theme
+// <- comment
+
+@ink: #222;
+// <- variable
+//    ^ string.special
+
+@media screen {
+// <- keyword
+  .note:hover {
+  //^ property
+  //     ^ attribute
+    width: 2px !important;
+    //^ property
+    //     ^ number
+    //          ^ keyword
+  }
+}
+
+.pad(@x) when (@x > 0) {
+//       ^ keyword
+//                ^ operator
+  content: "a";
+  //       ^ string
+  color: fade(@ink, 20%);
+  //     ^ function
+}

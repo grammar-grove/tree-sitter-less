@@ -1,0 +1,137 @@
+==============================
+Comparisons and logic
+==============================
+
+.m(@v) when (@v > 0) and (iscolor(@v)) { top: @v }
+.m(@v) when (@v = 0), (@v < -5) { top: 0 }
+.m(@v) when not (@v >= 1) { top: 1px }
+
+---
+
+(stylesheet
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name)))
+    (guard
+      (guard_binary_expression
+        (binary_expression
+          (variable
+            (variable_name))
+          (integer_value))
+        (call_expression
+          (function_name)
+          (arguments
+            (variable
+              (variable_name))))))
+    (block
+      (declaration
+        (property_name)
+        (variable
+          (variable_name)))))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name)))
+    (guard
+      (binary_expression
+        (variable
+          (variable_name))
+        (integer_value))
+      (binary_expression
+        (variable
+          (variable_name))
+        (integer_value)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name)))
+    (guard
+      (guard_unary_expression
+        (binary_expression
+          (variable
+            (variable_name))
+          (integer_value))))
+    (block
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))))))
+
+==============================
+Default guard
+==============================
+
+.m(@v) when (default()) { top: @v }
+
+---
+
+(stylesheet
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name)))
+    (guard
+      (call_expression
+        (function_name)
+        (arguments)))
+    (block
+      (declaration
+        (property_name)
+        (variable
+          (variable_name))))))
+
+==============================
+CSS guard
+==============================
+
+.debug when (@level = high) { outline: 1px solid }
+.a { & when (@wide) { width: 100% } }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (guard
+      (binary_expression
+        (variable
+          (variable_name))
+        (plain_value)))
+    (block
+      (declaration
+        (property_name)
+        (compound_value
+          (integer_value
+            (unit))
+          (plain_value)))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (rule_set
+        (selectors
+          (nesting_selector))
+        (guard
+          (variable
+            (variable_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value
+              (unit))))))))

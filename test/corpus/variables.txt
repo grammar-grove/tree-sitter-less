@@ -1,0 +1,197 @@
+==============================
+Definitions and lists
+==============================
+
+@gap: 8px;
+@stack: Georgia, serif;
+@name: ~"box";
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (integer_value
+      (unit)))
+  (variable_def
+    (variable
+      (variable_name))
+    (compound_value
+      (plain_value)
+      (plain_value)))
+  (variable_def
+    (variable
+      (variable_name))
+    (string_value)))
+
+==============================
+Operators
+==============================
+
+.a {
+  width: (@gap * 3) - 1px;
+  top: -@gap;
+  left: @gap % 3;
+  color: @@name;
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (binary_expression
+          (parenthesized_value
+            (binary_expression
+              (variable
+                (variable_name))
+              (integer_value)))
+          (integer_value
+            (unit))))
+      (declaration
+        (property_name)
+        (negated_value
+          (variable
+            (variable_name))))
+      (declaration
+        (property_name)
+        (binary_expression
+          (variable
+            (variable_name))
+          (integer_value)))
+      (declaration
+        (property_name)
+        (expand_variable
+          (variable_name))))))
+
+==============================
+Detached ruleset
+==============================
+
+@rules: {
+  color: teal;
+};
+.a { @rules(); }
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (mixin
+        (variable
+          (variable_name))
+        (arguments)))))
+
+==============================
+A variable is not an at rule
+==============================
+
+@e: e("raw");
+@s:hover;
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (call_expression
+      (function_name)
+      (arguments
+        (string_value))))
+  (variable_def
+    (variable
+      (variable_name))
+    (plain_value)))
+
+==============================
+Lookups
+==============================
+
+@theme: { ink: black; };
+.a {
+  color: @theme[ink];
+  width: #sizes.wide()[@value];
+}
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (index_expression
+          (variable
+            (variable_name))
+          (property_name)))
+      (declaration
+        (property_name)
+        (index_expression
+          (mixin_value
+            (id_selector
+              (id_name))
+            (class_selector
+              (class_name))
+            (arguments))
+          (variable
+            (variable_name)))))))
+
+==============================
+Inline JavaScript and format
+==============================
+
+@n: ~`10 * 2`;
+@s: %("%d items", @n);
+@e: e("raw");
+
+---
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (javascript_value))
+  (variable_def
+    (variable
+      (variable_name))
+    (call_expression
+      (function_name)
+      (arguments
+        (string_value)
+        (variable
+          (variable_name)))))
+  (variable_def
+    (variable
+      (variable_name))
+    (call_expression
+      (function_name)
+      (arguments
+        (string_value)))))

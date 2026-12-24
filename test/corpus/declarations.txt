@@ -1,0 +1,189 @@
+==============================
+Comma separated values
+==============================
+
+.a {
+  font-family: Georgia, "Times New Roman", serif;
+  transition: width 1s ease, height 2s ease
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (compound_value
+          (plain_value)
+          (string_value)
+          (plain_value)))
+      (declaration
+        (property_name)
+        (compound_value
+          (compound_value
+            (plain_value)
+            (integer_value
+              (unit))
+            (plain_value))
+          (compound_value
+            (plain_value)
+            (integer_value
+              (unit))
+            (plain_value)))))))
+
+==============================
+Merged properties
+==============================
+
+.a { mask+: one; transform+_: scale(2); }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (integer_value)))))))
+
+==============================
+Unquoted url
+==============================
+
+.a {
+  background: url(//cdn.test/pixel.gif) no-repeat;
+  src: url(data:font/woff;base64,QUJD) format("woff");
+  mask: url(@{root}/m.svg);
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (compound_value
+          (call_expression
+            (function_name)
+            (arguments
+              (plain_value)))
+          (plain_value)))
+      (declaration
+        (property_name)
+        (compound_value
+          (call_expression
+            (function_name)
+            (arguments
+              (plain_value)))
+          (call_expression
+            (function_name)
+            (arguments
+              (string_value)))))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)))))))
+
+==============================
+Important
+==============================
+
+.a { width: 2em !important; height: fade(@ink, 20%) !important }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (important_value
+          (integer_value
+            (unit))
+          (important)))
+      (declaration
+        (property_name)
+        (important_value
+          (call_expression
+            (function_name)
+            (arguments
+              (variable
+                (variable_name))
+              (integer_value
+                (unit))))
+          (important))))))
+
+==============================
+Legacy hacks
+==============================
+
+.a {
+  *zoom: 1;
+  filter: progid:DXImageTransform.Microsoft.Alpha(opacity=40);
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (plain_value)))))))
+
+==============================
+Grid line names
+==============================
+
+.a { grid-template-columns: [left] 2fr [right] 1fr; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (compound_value
+          (grid_value
+            (plain_value))
+          (integer_value
+            (unit))
+          (grid_value
+            (plain_value))
+          (integer_value
+            (unit)))))))

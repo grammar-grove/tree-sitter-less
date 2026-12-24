@@ -1,0 +1,43 @@
+==============================
+Line and block comments
+==============================
+
+// heading
+/* two ** stars **/
+.note { /**/ margin: 0; }
+
+---
+
+(stylesheet
+  (comment)
+  (comment)
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (comment)
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==============================
+A block comment ends at the first closing delimiter
+==============================
+
+/* outer /* inner */
+.after { top: 1px }
+
+---
+
+(stylesheet
+  (comment)
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value
+          (unit))))))

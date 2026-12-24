@@ -1,0 +1,25 @@
+@accent: teal;
+// <- definition.variable
+
+.frame(@w: 1px) {
+// ^ definition.macro
+  @inner: @w;
+  border: @inner solid;
+}
+
+#tools {
+  .shrink() { zoom: 0.5 }
+  // ^ definition.macro
+}
+
+@keyframes blink {
+//         ^ definition.constant
+  to { opacity: 0 }
+}
+
+.panel {
+  .frame(2px);
+  // ^ reference.call
+  #tools.shrink();
+  //     ^ reference.call
+}

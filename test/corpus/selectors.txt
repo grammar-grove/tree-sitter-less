@@ -1,0 +1,231 @@
+==============================
+Simple and combined selectors
+==============================
+
+div.card#main > ul li + li ~ span::after,
+input[type=text]:focus { outline: none; }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (sibling_selector
+        (adjacent_sibling_selector
+          (descendant_selector
+            (child_selector
+              (compound_selector
+                (tag_name)
+                (compound_selector
+                  (class_selector
+                    (class_name))
+                  (id_selector
+                    (id_name))))
+              (tag_name))
+            (tag_name))
+          (tag_name))
+        (compound_selector
+          (tag_name)
+          (pseudo_element_selector
+            (tag_name))))
+      (compound_selector
+        (tag_name)
+        (compound_selector
+          (attribute_selector
+            (attribute_name)
+            (plain_value))
+          (pseudo_class_selector
+            (class_name)))))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+==============================
+Parent selector with suffix
+==============================
+
+.btn {
+  &-primary { color: blue }
+  &_icon, & + & { margin: 0 }
+  .dark & { color: white }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (rule_set
+        (selectors
+          (nesting_selector
+            (suffix)))
+        (block
+          (declaration
+            (property_name)
+            (plain_value))))
+      (rule_set
+        (selectors
+          (nesting_selector
+            (suffix))
+          (adjacent_sibling_selector
+            (nesting_selector)
+            (nesting_selector)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (class_selector
+              (class_name))
+            (nesting_selector)))
+        (block
+          (declaration
+            (property_name)
+            (plain_value)))))))
+
+==============================
+Leading combinators
+==============================
+
+.list {
+  > li { margin: 0 }
+  + p, ~ hr { padding: 0 }
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (rule_set
+        (selectors
+          (leading_combinator_selector
+            (tag_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))
+      (rule_set
+        (selectors
+          (leading_combinator_selector
+            (tag_name))
+          (leading_combinator_selector
+            (tag_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value)))))))
+
+==============================
+Selector and property interpolation
+==============================
+
+.@{prefix}-box { @{side}-width: 1px; }
+@{target} > a { top: 0 }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name
+          (interpolated_variable
+            (variable_name)))))
+    (block
+      (declaration
+        (property_name
+          (interpolated_variable
+            (variable_name)))
+        (integer_value
+          (unit)))))
+  (rule_set
+    (selectors
+      (child_selector
+        (tag_name
+          (interpolated_variable
+            (variable_name)))
+        (tag_name)))
+    (block
+      (declaration
+        (property_name)
+        (integer_value)))))
+
+==============================
+Pseudo classes with arguments
+==============================
+
+li:not(.last):nth-child(2n+1) { color: red }
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (compound_selector
+        (tag_name)
+        (compound_selector
+          (pseudo_class_selector
+            (class_name)
+            (arguments
+              (class_selector
+                (class_name))))
+          (pseudo_class_selector
+            (class_name)
+            (arguments
+              (compound_selector
+                (integer_value
+                  (unit))
+                (integer_value)))))))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))
+
+==============================
+Extend
+==============================
+
+.a:extend(.b all) { }
+.c {
+  &:extend(.d, .e all);
+}
+
+---
+
+(stylesheet
+  (rule_set
+    (selectors
+      (compound_selector
+        (class_selector
+          (class_name))
+        (pseudo_class_selector
+          (class_name)
+          (arguments
+            (descendant_selector
+              (class_selector
+                (class_name))
+              (tag_name))))))
+    (block))
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (extend_statement
+        (nesting_selector)
+        (class_selector
+          (class_name))
+        (descendant_selector
+          (class_selector
+            (class_name))
+          (tag_name))))))

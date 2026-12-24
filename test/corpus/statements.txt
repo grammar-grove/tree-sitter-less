@@ -1,0 +1,200 @@
+==============================
+Imports and plugins
+==============================
+
+@import (reference, optional) "base";
+@import url(//fonts.test/css?family=A:300,400);
+@plugin "clamp";
+
+---
+
+(stylesheet
+  (import_statement
+    (import_option)
+    (import_option)
+    (string_value))
+  (import_statement
+    (call_expression
+      (function_name)
+      (arguments
+        (plain_value))))
+  (plugin_statement
+    (string_value)))
+
+==============================
+Media queries
+==============================
+
+@media screen and (max-width: @md), print { .a { top: 0 } }
+@media @phone { .a { top: 0 } }
+
+---
+
+(stylesheet
+  (media_statement
+    (binary_query
+      (keyword_query)
+      (feature_query
+        (feature_name)
+        (variable
+          (variable_name))))
+    (keyword_query)
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (media_statement
+    (variable
+      (variable_name))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value)))))))
+
+==============================
+Other at rules
+==============================
+
+@supports (display: grid) and (not (display: inline)) { .a { top: 0 } }
+@container (min-width: 20em) { .a { top: 0 } }
+@page :first { margin: 0 }
+@layer base, theme;
+
+---
+
+(stylesheet
+  (supports_statement
+    (binary_query
+      (feature_query
+        (feature_name)
+        (plain_value))
+      (parenthesized_query
+        (unary_query
+          (feature_query
+            (feature_name)
+            (plain_value)))))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (at_rule
+    (at_keyword)
+    (feature_query
+      (feature_name)
+      (integer_value
+        (unit)))
+    (block
+      (rule_set
+        (selectors
+          (class_selector
+            (class_name)))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (at_rule
+    (at_keyword)
+    (pseudo_class_selector
+      (class_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (at_rule
+    (at_keyword)
+    (keyword_query)
+    (keyword_query)))
+
+==============================
+Keyframes
+==============================
+
+@keyframes fade { from { opacity: 0 } 50% { opacity: .5 } to { opacity: 1 } }
+@-webkit-keyframes @anim { from { top: 0 } }
+
+---
+
+(stylesheet
+  (keyframes_statement
+    (keyword)
+    (keyframes_name)
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))
+      (rule_set
+        (selectors
+          (integer_value
+            (unit)))
+        (block
+          (declaration
+            (property_name)
+            (float_value))))
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value))))))
+  (keyframes_statement
+    (keyword)
+    (variable
+      (variable_name))
+    (block
+      (rule_set
+        (selectors
+          (tag_name))
+        (block
+          (declaration
+            (property_name)
+            (integer_value)))))))
+
+==============================
+Function call statement
+==============================
+
+each(@sizes, {
+  .w-@{value} { width: @value }
+});
+
+---
+
+(stylesheet
+  (call_statement
+    (call_expression
+      (function_name)
+      (arguments
+        (variable
+          (variable_name))
+        (block
+          (rule_set
+            (selectors
+              (class_selector
+                (class_name
+                  (interpolated_variable
+                    (variable_name)))))
+            (block
+              (declaration
+                (property_name)
+                (variable
+                  (variable_name))))))))))
