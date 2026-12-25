@@ -183,3 +183,52 @@ a {
       (float_value
         (unit)))
     (block)))
+
+================================================================================
+A delimiter in a comment or a string after a spaced pseudo class
+================================================================================
+
+a :focus /* ; */ { b: c }
+a :focus // }
+{ b: c }
+a :not([x=";"]) { b: c }
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name))))
+    (comment)
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name))))
+    (comment)
+    (block
+      (declaration
+        (property_name)
+        (plain_value))))
+  (rule_set
+    (selectors
+      (descendant_selector
+        (tag_name)
+        (pseudo_class_selector
+          (class_name)
+          (arguments
+            (attribute_selector
+              (attribute_name)
+              (string_value))))))
+    (block
+      (declaration
+        (property_name)
+        (plain_value)))))

@@ -328,6 +328,43 @@ static bool ends_as_declaration(TSLexer *lexer) {
         if (extend[matched] != '\0' && i == matched && c == extend[matched] && extend[++matched] == '\0') {
             return false;
         }
+        // A `;`, `{` or `}` inside a string or a comment ends nothing.
+        if (c == '"' || c == '\'') {
+            lexer->advance(lexer, false);
+            for (; i < MAX_DECLARATION && !lexer->eof(lexer) && lexer->lookahead != '\n'; i++) {
+                int32_t quoted = lexer->lookahead;
+                lexer->advance(lexer, false);
+                if (quoted == c) {
+                    break;
+                }
+                if (quoted == '\\') {
+                    lexer->advance(lexer, false);
+                }
+            }
+            previous = c;
+            continue;
+        }
+        if (c == '/') {
+            lexer->advance(lexer, false);
+            if (lexer->lookahead == '*') {
+                lexer->advance(lexer, false);
+                for (int32_t last = 0; i < MAX_DECLARATION && !lexer->eof(lexer); i++) {
+                    int32_t inside = lexer->lookahead;
+                    lexer->advance(lexer, false);
+                    if (last == '*' && inside == '/') {
+                        break;
+                    }
+                    last = inside;
+                }
+            } else if (lexer->lookahead == '/' && iswspace(previous)) {
+                // After a space only: `url(//host)` is not a comment.
+                for (; i < MAX_DECLARATION && !lexer->eof(lexer) && lexer->lookahead != '\n'; i++) {
+                    lexer->advance(lexer, false);
+                }
+            }
+            previous = c;
+            continue;
+        }
         if (c == ';') {
             return true;
         }
