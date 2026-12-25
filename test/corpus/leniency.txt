@@ -1,0 +1,185 @@
+================================================================================
+Variables named after at-rules
+================================================================================
+
+@namespace: vux;
+@media: ~"screen";
+@plugin: './p';
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (plain_value))
+  (variable_def
+    (variable
+      (variable_name))
+    (string_value))
+  (variable_def
+    (variable
+      (variable_name))
+    (string_value)))
+
+================================================================================
+Trailing commas after selectors and values
+================================================================================
+
+.a, {
+  w: 1px,;
+  f: a, b,;
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (class_selector
+        (class_name)))
+    (block
+      (declaration
+        (property_name)
+        (compound_value
+          (integer_value
+            (unit))))
+      (declaration
+        (property_name)
+        (compound_value
+          (plain_value)
+          (plain_value))))))
+
+================================================================================
+A space before the colon of a declaration
+================================================================================
+
+a {
+  color :inherit;
+  margin-top :-@h * 0.5;
+  b :hover {
+    c: d;
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (plain_value))
+      (declaration
+        (property_name)
+        (binary_expression
+          (negated_value
+            (variable
+              (variable_name)))
+          (float_value)))
+      (rule_set
+        (selectors
+          (descendant_selector
+            (tag_name)
+            (pseudo_class_selector
+              (class_name))))
+        (block
+          (declaration
+            (property_name)
+            (plain_value)))))))
+
+================================================================================
+An at sign at the end of a string
+================================================================================
+
+@s: replace(@a, "@", "");
+a {
+  f: g(s='@b', t=0);
+}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (variable_def
+    (variable
+      (variable_name))
+    (call_expression
+      (function_name)
+      (arguments
+        (variable
+          (variable_name))
+        (string_value)
+        (string_value))))
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name)
+        (call_expression
+          (function_name)
+          (arguments
+            (binary_expression
+              (plain_value)
+              (string_value))
+            (plain_value)))))))
+
+================================================================================
+Name after an interpolation, numeric keys, ratios and keyframe lists
+================================================================================
+
+a {
+  --@{name}-100: red;
+}
+@s: {
+  -0: 0;
+};
+@container s (aspect-ratio > 1/2) {}
+@keyframes a, b {}
+.m(@p, 36.6%) {}
+
+--------------------------------------------------------------------------------
+
+(stylesheet
+  (rule_set
+    (selectors
+      (tag_name))
+    (block
+      (declaration
+        (property_name
+          (interpolated_variable
+            (variable_name)))
+        (plain_value))))
+  (variable_def
+    (variable
+      (variable_name))
+    (block
+      (declaration
+        (property_name)
+        (integer_value))))
+  (at_rule
+    (at_keyword)
+    (keyword_query)
+    (parenthesized_query
+      (binary_expression
+        (plain_value)
+        (binary_expression
+          (integer_value)
+          (integer_value))))
+    (block))
+  (keyframes_statement
+    (keyword)
+    (keyframes_name)
+    (keyframes_name)
+    (block))
+  (mixin_def
+    (class_selector
+      (class_name))
+    (params
+      (variable
+        (variable_name))
+      (float_value
+        (unit)))
+    (block)))

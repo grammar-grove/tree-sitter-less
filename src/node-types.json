@@ -859,6 +859,10 @@
       "required": false,
       "types": [
         {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
           "type": "float_value",
           "named": true
         },
@@ -3180,7 +3184,7 @@
         ]
       },
       "name": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -3981,6 +3985,10 @@
         },
         {
           "type": "compound_value",
+          "named": true
+        },
+        {
+          "type": "float_value",
           "named": true
         },
         {

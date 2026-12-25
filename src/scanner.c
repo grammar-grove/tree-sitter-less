@@ -91,7 +91,11 @@ static bool scan_at_sigil(TSLexer *lexer) {
     if (!is_name_char(lexer->lookahead)) {
         for (unsigned i = 0; i < sizeof(AT_WORDS) / sizeof(AT_WORDS[0]); i++) {
             if (strcmp(word, AT_WORDS[i]) == 0) {
-                return false;
+                // `@media: screen;` defines a variable. `@page :first` is the at-rule.
+                skip(lexer);
+                if (lexer->lookahead != ':' || strcmp(word, "page") == 0) {
+                    return false;
+                }
             }
         }
     }
@@ -103,6 +107,12 @@ static bool is_digit(int32_t c) { return c >= '0' && c <= '9'; }
 
 // A map key that starts with a digit: `2xs:` or `0:`, followed by a space.
 static bool scan_digit_property(TSLexer *lexer) {
+    if (lexer->lookahead == '-') {
+        lexer->advance(lexer, false);
+        if (!is_digit(lexer->lookahead)) {
+            return false;
+        }
+    }
     while (is_name_char(lexer->lookahead)) {
         lexer->advance(lexer, false);
     }
@@ -305,6 +315,41 @@ static bool scan_value(TSLexer *lexer, const bool *valid_symbols) {
     return false;
 }
 
+// How far to look for the end of what follows a spaced `:`.
+#define MAX_DECLARATION 256
+
+// Tells whether a `;` or `}` comes before the `{` that a selector would need. `:extend(...)` stays a selector.
+static bool ends_as_declaration(TSLexer *lexer) {
+    const char *extend = "extend(";
+    unsigned matched = 0;
+    int32_t previous = ':';
+    for (unsigned i = 0; i < MAX_DECLARATION && !lexer->eof(lexer); i++) {
+        int32_t c = lexer->lookahead;
+        if (extend[matched] != '\0' && i == matched && c == extend[matched] && extend[++matched] == '\0') {
+            return false;
+        }
+        if (c == ';') {
+            return true;
+        }
+        if (c == '}' && previous != '{') {
+            return true;
+        }
+        if (c == '{' && previous != '@' && previous != '$') {
+            return false;
+        }
+        // An interpolation, skipped whole so that its `}` is not the end.
+        if (c == '{') {
+            while (!lexer->eof(lexer) && lexer->lookahead != '}' && i < MAX_DECLARATION) {
+                lexer->advance(lexer, false);
+                i++;
+            }
+        }
+        previous = c;
+        lexer->advance(lexer, false);
+    }
+    return false;
+}
+
 // Whitespace is a descendant combinator when a selector follows it.
 bool tree_sitter_less_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
@@ -317,7 +362,8 @@ bool tree_sitter_less_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
     // Error recovery marks every token valid: a value running to the next `;` would swallow good code.
     bool recovering = valid_symbols[DESCENDANT_OP] && valid_symbols[PERMISSIVE_VALUE];
-    if (valid_symbols[DIGIT_PROPERTY] && is_digit(lexer->lookahead)) {
+    if (valid_symbols[DIGIT_PROPERTY] && 
+        (is_digit(lexer->lookahead) || (lexer->lookahead == '-' && !valid_symbols[DESCENDANT_OP]))) {
         return scan_digit_property(lexer);
     }
     if (valid_symbols[DIGIT_DOT] && !valid_symbols[SELECTORS_START] && lexer->lookahead == '.' &&
@@ -341,10 +387,10 @@ bool tree_sitter_less_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (next == '#' || next == '.' || next == '[' || next == '&' || next == '\\' || next >= 0x80 || iswalnum(next)) {
         return true;
     }
-    // `a :hover` descends, `color : white` is a declaration.
+    // `a :hover` descends, `color : white` and `color :white;` are declarations.
     if (next == ':') {
         lexer->advance(lexer, false);
-        return !iswspace(lexer->lookahead);
+        return !iswspace(lexer->lookahead) && !ends_as_declaration(lexer);
     }
     // `a - b` and `a * b` are arithmetic, `-x` and `*.x` start a value or a selector.
     if (next == '-') {

@@ -157,16 +157,16 @@ module.exports = grammar({
     keyframes_statement: ($) =>
       seq(
         field("keyword", alias(choice("@keyframes", /@[-a-z]+keyframes/), $.keyword)),
-        field(
-          "name",
-          choice(
-            alias($.identifier, $.keyframes_name),
-            $.variable,
-            $.string_value,
-            alias($._query_lookup, $.index_expression),
-          ),
-        ),
+        sep1(",", field("name", $._keyframes_name)),
         $.block,
+      ),
+
+    _keyframes_name: ($) =>
+      choice(
+        alias($.identifier, $.keyframes_name),
+        $.variable,
+        $.string_value,
+        alias($._query_lookup, $.index_expression),
       ),
 
     media_statement: ($) => seq("@media", sep1(",", $._query), $.block),
@@ -220,7 +220,17 @@ module.exports = grammar({
         optional(seq(choice(">=", "<=", ">", "<"), $._range_operand)),
       ),
 
-    _range_operand: ($) => choice(alias($.identifier, $.plain_value), $.variable, $.integer_value, $.float_value),
+    _range_operand: ($) =>
+      choice(
+        alias($.identifier, $.plain_value),
+        $.variable,
+        $.integer_value,
+        $.float_value,
+        alias($._ratio, $.binary_expression),
+      ),
+
+    // `aspect-ratio > 1/2`
+    _ratio: ($) => seq($.integer_value, "/", $.integer_value),
 
     binary_query: ($) => prec.left(seq($._query, choice("and", "or"), $._query)),
 
@@ -340,7 +350,8 @@ module.exports = grammar({
           choice($._identifier, $.interpolated_variable),
           repeat(
             choice(
-              token.immediate(/([a-zA-Z0-9_\u0080-\uffff-]|\\[^\n])+/),
+              // Above a number, so that the `-100` of `--@{name}-100` stays part of the name.
+              token.immediate(prec(3, /([a-zA-Z0-9_\u0080-\uffff-]|\\[^\n])+/)),
               alias($._immediate_interpolation, $.interpolated_variable),
             ),
           ),
@@ -364,7 +375,8 @@ module.exports = grammar({
     _plain_value_cont: ($) =>
       prec.left(seq($._plain_value, optional($.interpolated_variable), optional($._plain_value_cont))),
 
-    selectors: ($) => seq($._root_selector, repeat(seq(",", $._root_selector))),
+    // Less tolerates a comma after the last selector.
+    selectors: ($) => seq($._root_selector, repeat(seq(",", $._root_selector)), optional(",")),
 
     _root_selector: ($) => choice($._selector, $.leading_combinator_selector, $.trailing_combinator_selector),
 
@@ -499,6 +511,7 @@ module.exports = grammar({
               $.variable,
               $.string_value,
               $.integer_value,
+              $.float_value,
               $.color_value,
               alias($._spaced_params, $.compound_value),
             ),
@@ -517,7 +530,8 @@ module.exports = grammar({
     // A comma separated list, such as the values of `transition`. Only where a comma cannot mean anything else.
     _list_value: ($) => choice($._value, alias($._comma_value, $.compound_value)),
 
-    _comma_value: ($) => seq($._value, repeat1(seq(",", $._value))),
+    // Less tolerates a comma after the last value.
+    _comma_value: ($) => seq($._value, choice(",", seq(repeat1(seq(",", $._value)), optional(",")))),
 
     _value: ($) => prec.right(1, choice($.block, $.compound_value, $._single_value)),
 
@@ -588,13 +602,13 @@ module.exports = grammar({
           "~",
           token.immediate('"'),
           repeat(choice(/([^"\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
-          choice('"', token(prec(2, /@\{[^}"\n]*"/))),
+          choice('"', token(prec(2, /@(\{[^}"\n]*)?"/))),
         ),
         seq(
           "~",
           token.immediate("'"),
           repeat(choice(/([^'\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
-          choice("'", token(prec(2, /@\{[^}'\n]*'/))),
+          choice("'", token(prec(2, /@(\{[^}'\n]*)?'/))),
         ),
       ),
 
@@ -603,16 +617,16 @@ module.exports = grammar({
         seq(
           '"',
           repeat(choice(/([^"\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
-          choice('"', token(prec(2, /@\{[^}"\n]*"/))),
+          choice('"', token(prec(2, /@(\{[^}"\n]*)?"/))),
         ),
         seq(
           "'",
           repeat(choice(/([^'\n]|\\(.|\n))/, $._string_misc_characters, $.interpolated_variable)),
-          choice("'", token(prec(2, /@\{[^}'\n]*'/))),
+          choice("'", token(prec(2, /@(\{[^}'\n]*)?'/))),
         ),
       ),
 
-    _string_misc_characters: ($) => token(prec(2, choice(/@[^\{]/, "//", "/*", "*/"))),
+    _string_misc_characters: ($) => token(prec(2, choice(/@[^\{"'\n]/, "//", "/*", "*/"))),
 
     integer_value: ($) => seq(token(prec(1, seq(optional(choice("+", "-")), /\d+/))), optional($.unit)),
 
@@ -723,7 +737,9 @@ module.exports = grammar({
           /[a-zA-Z]/,
           repeat(
             choice(
-              /[^/\s,;!{}()\[\]@]/, // Not a slash, not a delimiter character
+              /[^/=\s,;!{}()\[\]@]/, // Not a slash, not a delimiter character
+              // Not before a quote: the string of `s='@x'` is its own value.
+              /=[^'"/\s,;!{}()\[\]@]/,
               /\/[^\*\s,;!{}()\[\]@]/, // Slash not followed by a '*' (which would be a comment)
             ),
           ),

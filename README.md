@@ -13,6 +13,13 @@ The grammar starts from the source files of
 [tree-sitter-css](https://github.com/tree-sitter/tree-sitter-css). Upstream history was not carried over, and the tests
 here were written anew. The repository is not a fork: do not merge upstream into it.
 
+## Limitations
+
+- Templates that are not Less until rendered (`<%= name %>`, `{{name}}`, front matter) are not parsed.
+- A guard with a comma inside its parentheses (`when (@a > 1, @a < 10)`) is not parsed.
+- A detached call with arguments (`@name(@list)`) and a detached ruleset whose keys are punctuation (`<: %3c;`) are not
+  parsed.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
