@@ -17,8 +17,8 @@ here were written anew. The repository is not a fork: do not merge upstream into
 
 - Templates that are not Less until rendered (`<%= name %>`, `{{name}}`, front matter) are not parsed.
 - A guard with a comma inside its parentheses (`when (@a > 1, @a < 10)`) is not parsed.
-- A detached call with arguments (`@name(@list)`) and a detached ruleset whose keys are punctuation (`<: %3c;`) are not
-  parsed.
+- A detached call with arguments used as a value (`@x: @name(@list);`) and a detached ruleset whose keys are
+  punctuation (`<: %3c;`) are not parsed.
 
 ## Use
 
